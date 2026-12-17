@@ -1,7 +1,9 @@
 """Servicio interno de leads: recibe, valida y registra solicitudes de contacto."""
 
 import json
+import hmac
 import logging
+import os
 import re
 import threading
 import uuid
@@ -112,6 +114,12 @@ async def create_lead(request: Request):
 
 
 @app.get("/leads")
-def list_leads():
+def list_leads(request: Request):
+    # Lectura protegida: requiere la llave LEADS_READ_KEY (header X-API-Key o ?key=).
+    # Si la variable no está definida, el listado queda deshabilitado.
+    expected = os.environ.get("LEADS_READ_KEY", "")
+    provided = request.headers.get("x-api-key") or request.query_params.get("key", "")
+    if not expected or not hmac.compare_digest(provided.encode(), expected.encode()):
+        return error(401, "No autorizado: falta o es incorrecta la llave de acceso")
     with _lock:
         return {"count": len(LEADS), "leads": list(LEADS)}

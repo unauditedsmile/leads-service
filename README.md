@@ -22,7 +22,7 @@ Servicio HTTP mínimo que recibe leads de contacto, los valida y los registra.
 | Método | Ruta      | Descripción                                   |
 |--------|-----------|-----------------------------------------------|
 | POST   | `/leads`  | Valida y registra un lead                     |
-| GET    | `/leads`  | Lista los leads guardados en memoria          |
+| GET    | `/leads`  | Lista los leads guardados (protegido con llave: header `X-API-Key` o `?key=`) |
 | GET    | `/health` | Comprobación de vida                          |
 | GET    | `/docs`   | Documentación interactiva (Swagger, automática) |
 
@@ -43,7 +43,7 @@ Servicio HTTP mínimo que recibe leads de contacto, los valida y los registra.
 
 ## Ejecutar en local
 
-Requiere Python 3.11+. No hay variables de entorno obligatorias (`PORT` es opcional en Docker).
+Requiere Python 3.11+. Variables de entorno opcionales: `LEADS_READ_KEY` (llave para leer `GET /leads`; si no se define, el listado queda deshabilitado) y `PORT` (Docker).
 
 ```powershell
 python -m venv .venv
@@ -101,4 +101,4 @@ curl -i -X POST http://localhost:8000/leads \
 
 **Manejo de errores.** Toda respuesta de error tiene la forma `{"error": "...", "field": "..."}` con mensajes en español. Distingo JSON malformado (`400`) de datos que no cumplen las reglas (`422`). Valido en una función pura (`validate_lead`) que recorta espacios, comprueba tipos, obligatorios, longitudes máximas y formato de email con una expresión regular sencilla. Cada lead aceptado o rechazado deja una línea de log JSON con su motivo.
 
-**Simplificaciones por tiempo.** Los leads viven en memoria: se pierden al reiniciar y no se comparten entre múltiples instancias (en producción iría una base de datos o cola). La validación del email es de formato, no verifica que el dominio exista. No hay autenticación, rate limiting ni deduplicación de leads, y `GET /leads` expone datos personales sin protección, por lo que lo dejaría deshabilitado o con autenticación fuera de una demo. El log incluye el lead completo (datos personales); en producción se enmascararía.
+**Simplificaciones por tiempo.** Los leads viven en memoria: se pierden al reiniciar y no se comparten entre múltiples instancias (en producción iría una base de datos o cola). La validación del email es de formato, no verifica que el dominio exista. No hay autenticación, rate limiting ni deduplicación de leads, y la protección de `GET /leads` es una llave compartida simple (no hay usuarios ni roles). El log incluye el lead completo (datos personales); en producción se enmascararía.

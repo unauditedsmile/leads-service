@@ -35,10 +35,23 @@ def test_company_is_optional():
     assert client.post("/leads", json=payload).status_code == 201
 
 
-def test_list_returns_saved_leads():
+def test_list_returns_saved_leads(monkeypatch):
+    monkeypatch.setenv("LEADS_READ_KEY", "secreto")
     client.post("/leads", json=VALID)
-    r = client.get("/leads")
+    r = client.get("/leads", headers={"X-API-Key": "secreto"})
     assert r.json()["count"] == 1 and r.json()["leads"][0]["email"] == VALID["email"]
+    assert client.get("/leads?key=secreto").status_code == 200
+
+
+def test_list_requires_key(monkeypatch):
+    monkeypatch.setenv("LEADS_READ_KEY", "secreto")
+    assert client.get("/leads").status_code == 401
+    assert client.get("/leads?key=mal").status_code == 401
+
+
+def test_list_disabled_without_configured_key(monkeypatch):
+    monkeypatch.delenv("LEADS_READ_KEY", raising=False)
+    assert client.get("/leads?key=").status_code == 401
 
 
 @pytest.mark.parametrize("field", ["name", "email", "message"])
