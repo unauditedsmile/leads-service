@@ -2,7 +2,13 @@
 
 Servicio HTTP mínimo que recibe leads de contacto, los valida y los registra.
 
-**URL pública:** _(pendiente: agregar aquí la URL tras el despliegue, p. ej. `https://<tu-app>.onrender.com`)_
+**URL pública (Render):** https://leads-service-3fuy.onrender.com
+
+- `POST https://leads-service-3fuy.onrender.com/leads`
+- `GET https://leads-service-3fuy.onrender.com/health`
+- Documentación interactiva: https://leads-service-3fuy.onrender.com/docs
+
+> Nota: el plan gratuito de Render apaga el servicio tras un rato sin tráfico; la primera petición puede tardar ~50 s en responder.
 
 ## Stack
 
