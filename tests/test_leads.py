@@ -22,6 +22,11 @@ def test_health():
     assert r.status_code == 200 and r.json() == {"status": "ok"}
 
 
+def test_root_describes_service():
+    r = client.get("/")
+    assert r.status_code == 200 and "POST /leads" in r.json()["endpoints"]
+
+
 def test_create_lead_ok():
     r = client.post("/leads", json=VALID)
     assert r.status_code == 201

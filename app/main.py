@@ -87,6 +87,21 @@ def error(status: int, message: str, field: str | None = None) -> JSONResponse:
     return JSONResponse(status_code=status, content=body)
 
 
+@app.get("/", include_in_schema=False)
+def index():
+    return {
+        "service": "Leads Service",
+        "status": "ok",
+        "endpoints": {
+            "POST /leads": "Registra un lead (name, email, message; company opcional)",
+            "GET /leads": "Lista los leads (requiere llave)",
+            "GET /health": "Comprobación de vida",
+            "GET /docs": "Documentación interactiva",
+        },
+        "repo": "https://github.com/unauditedsmile/leads-service",
+    }
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
